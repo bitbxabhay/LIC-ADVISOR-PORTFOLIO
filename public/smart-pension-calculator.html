@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIC Smart Pension (Plan No. 879) Calculator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            lic: {
+              navy: '#002B5B',
+              navyLight: '#0A3D7A',
+              gold: '#D4AF37',
+              goldHover: '#B8962E',
+              goldSoft: '#FBF6E6',
+              slateBg: '#F4F6F9',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+    /* Clean print styling: print Total Payout Till 100 Years + Proposal Letter */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #total-100-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        margin: 0 0 20px 0 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      #proposal-letter-card {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #input-view {
+        display: block !important;
+      }
+      #rate-chart-view {
+        display: none !important;
+      }
+      .print-full-width {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+      }
+      #disclaimer-footer {
+        display: block !important;
+        margin-top: 24px !important;
+        padding-top: 12px !important;
+        border-top: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-lic-slateBg text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-lic-navy text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 sm:py-0 sm:h-16 gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-lic-gold to-amber-500 flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-5 h-5 text-lic-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 9.74-7 11-3.5-1.26-7-6-7-11V7l7-4z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight flex items-center gap-2">
+              LIC Smart Pension
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-lic-gold/20 text-lic-gold border border-lic-gold/40">Plan 879</span>
+            </h1>
+            <p class="text-xs text-slate-300">Executive Annuity Calculator &amp; Proposal Generator</p>
+          </div>
+        </div>
+
+        <!-- Tab Switcher -->
+        <nav class="flex items-center bg-lic-navyLight p-1 rounded-xl border border-white/10 self-start sm:self-auto">
+          <button
+            id="tab-input"
+            type="button"
+            onclick="switchTab('input')"
+            class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-lic-gold text-lic-navy shadow-sm"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            Input Sheet
+          </button>
+          <button
+            id="tab-rates"
+            type="button"
+            onclick="switchTab('rates')"
+            class="hidden px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 text-slate-200 hover:text-white"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Rate Chart (Ages 18–95)
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Toast Notification (No alert() used) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-lic-navy text-white px-4 py-3 rounded-xl shadow-xl border border-lic-gold/50 flex items-center gap-2.5 text-sm font-medium no-print">
+      <svg class="w-5 h-5 text-lic-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-message">Action completed</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: INPUT SHEET (DEFAULT ACTIVE VIEW)                 -->
+    <!-- ========================================================= -->
+    <section id="input-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: INPUT CONTROL PANEL -->
+      <aside class="lg:col-span-4 space-y-5 no-print lg:sticky lg:top-24">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-5 py-4 bg-gradient-to-r from-lic-navy to-lic-navyLight text-white flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-lic-gold">Input Sheet Controls</h2>
+              <p class="text-xs text-slate-300 mt-0.5">All figures recalculate instantaneously</p>
+            </div>
+            <button
+              type="button"
+              onclick="resetDefaults()"
+              class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition"
+              title="Reset to default Excel values"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- Prospect Name -->
+            <div>
+              <label for="input-name" class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
+                Prospect Name
+              </label>
+              <input
+                id="input-name"
+                type="text"
+                value="Name of Prospect"
+                placeholder="Name of Prospect"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-lic-navy focus:border-lic-navy transition"
+                oninput="calculate()"
+              />
+            </div>
+
+            <!-- Name of Agent -->
+            <div>
+              <label for="input-agent" class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
+                Name of Agent
+              </label>
+              <input
+                id="input-agent"
+                type="text"
+                value=""
+                placeholder="Enter Name of Agent"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-lic-navy focus:border-lic-navy transition"
+                oninput="calculate()"
+              />
+            </div>
+
+            <!-- Age -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="input-age" class="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Age at Entry (Years)
+                </label>
+                <span id="age-badge" class="text-xs font-bold text-lic-navy bg-slate-100 px-2.5 py-0.5 rounded-md tabular-nums">50 yrs</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input
+                  id="input-age-slider"
+                  type="range"
+                  min="18"
+                  max="95"
+                  value="50"
+                  class="flex-1 accent-lic-navy cursor-pointer"
+                  oninput="syncAge(this.value)"
+                />
+                <input
+                  id="input-age"
+                  type="number"
+                  min="18"
+                  max="95"
+                  value="50"
+                  class="w-20 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-center text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-lic-navy"
+                  oninput="syncAgeFromInput(this.value)"
+                  onblur="finalizeAgeInput(this.value)"
+                />
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Eligible age range: 18 to 95 years</p>
+            </div>
+
+            <!-- Purchase Price -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="input-pp" class="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Purchase Price (₹)
+                </label>
+                <span id="pp-incentive-badge" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md tabular-nums">
+                  PP Inc: +3.80 / ₹1,000
+                </span>
+              </div>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                <input
+                  id="input-pp"
+                  type="number"
+                  min="0"
+                  step="50000"
+                  value="2500000"
+                  class="w-full rounded-xl border border-slate-300 pl-8 pr-3.5 py-2.5 text-sm font-bold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-lic-navy transition"
+                  oninput="calculate()"
+                />
+              </div>
+              <p id="pp-formatted-helper" class="text-xs text-slate-500 font-medium mt-1 tabular-nums">₹25,00,000</p>
+
+              <!-- Quick Presets: ₹5L / ₹10L / ₹25L / ₹50L / ₹1Cr -->
+              <div class="grid grid-cols-5 gap-1.5 mt-2.5">
+                <button type="button" onclick="setPurchasePrice(500000, this)" class="preset-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:border-lic-navy transition" data-val="500000">₹5L</button>
+                <button type="button" onclick="setPurchasePrice(1000000, this)" class="preset-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:border-lic-navy transition" data-val="1000000">₹10L</button>
+                <button type="button" onclick="setPurchasePrice(2500000, this)" class="preset-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold border border-lic-navy bg-lic-navy text-lic-gold shadow-sm transition" data-val="2500000">₹25L</button>
+                <button type="button" onclick="setPurchasePrice(5000000, this)" class="preset-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:border-lic-navy transition" data-val="5000000">₹50L</button>
+                <button type="button" onclick="setPurchasePrice(10000000, this)" class="preset-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:border-lic-navy transition" data-val="10000000">₹1Cr</button>
+              </div>
+            </div>
+
+            <!-- Annuity Mode Segmented Control -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Annuity Mode
+                </label>
+                <span id="mode-factor-badge" class="text-[11px] font-medium text-slate-500 tabular-nums">Freq: 12 • ModFac: 0.96</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button id="mode-Yly" type="button" onclick="setMode('Yly')" class="py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-lic-navy transition">Yly</button>
+                <button id="mode-Hly" type="button" onclick="setMode('Hly')" class="py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-lic-navy transition">Hly</button>
+                <button id="mode-Qly" type="button" onclick="setMode('Qly')" class="py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-lic-navy transition">Qly</button>
+                <button id="mode-Mly" type="button" onclick="setMode('Mly')" class="py-2 rounded-lg text-xs font-bold bg-lic-navy text-white shadow-sm transition">Mly</button>
+              </div>
+            </div>
+
+            <!-- Toggles: Exist PH & CIS -->
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+                <label class="block text-xs font-semibold text-slate-600 mb-2">Exist PH?</label>
+                <div class="grid grid-cols-2 gap-1 bg-slate-200/70 p-0.5 rounded-lg">
+                  <button id="existph-yes" type="button" onclick="setToggle('existph', true)" class="py-1.5 rounded-md text-xs font-bold bg-lic-navy text-white shadow-sm transition">Yes</button>
+                  <button id="existph-no" type="button" onclick="setToggle('existph', false)" class="py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">No</button>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1.5 text-center">+0.15% multiplier</p>
+              </div>
+
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+                <label class="block text-xs font-semibold text-slate-600 mb-2">CIS (Employee)?</label>
+                <div class="grid grid-cols-2 gap-1 bg-slate-200/70 p-0.5 rounded-lg">
+                  <button id="cis-yes" type="button" onclick="setToggle('cis', true)" class="py-1.5 rounded-md text-xs font-bold bg-lic-navy text-white shadow-sm transition">Yes</button>
+                  <button id="cis-no" type="button" onclick="setToggle('cis', false)" class="py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">No</button>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1.5 text-center">+3.00% multiplier</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: CARDS + TOTAL 100 TABLE + PROPOSAL LETTER -->
+      <div class="lg:col-span-8 space-y-6 print-full-width">
+
+        <!-- Section Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 no-print">
+          <div>
+            <h2 class="text-xl font-bold text-lic-navy tracking-tight">Modal Annuity Payouts</h2>
+            <p class="text-sm text-slate-500">
+              Showing <span id="active-mode-label" class="font-semibold text-lic-navy">Monthly</span> payouts for
+              <span id="active-prospect-label" class="font-semibold text-lic-navy">Name of Prospect</span>
+              (Age <span id="active-age-label" class="font-semibold text-lic-navy tabular-nums">50</span>)
+            </p>
+          </div>
+          <div class="text-xs font-medium text-slate-500 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200 shadow-sm tabular-nums">
+            Purchase Price: <span id="header-pp-label" class="font-bold text-lic-navy">₹25,00,000</span>
+          </div>
+        </div>
+
+        <!-- 6-Option Modal Payout Cards Grid (E1 - F) -->
+        <div id="payout-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 no-print">
+          <!-- Rendered dynamically by JS -->
+        </div>
+
+        <!-- TOTAL PAYOUT IF ALIVE TILL 100 YEARS (ROWS 51–58 OF EXCEL) -->
+        <div id="total-100-card" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-5 py-4 bg-gradient-to-r from-lic-navy to-lic-navyLight text-white flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-lic-gold flex items-center gap-2">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Total Payout if Alive Till 100 Years
+              </h3>
+              <span id="years-to-100-badge" class="text-xs font-bold bg-lic-gold/20 text-lic-gold border border-lic-gold/40 px-2.5 py-0.5 rounded-lg tabular-nums">
+                50 Yrs
+              </span>
+            </div>
+            <p id="total-100-subtitle" class="text-xs text-slate-200 leading-relaxed">
+              If you are alive till 100 years, your investment of <strong class="text-white tabular-nums">₹25,00,000</strong> will get you in <strong class="text-white tabular-nums">50 Yrs</strong> (if you reinvest the part payment received at 75/80 Years @6%)
+            </p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 font-bold">Option</th>
+                  <th class="px-3 py-3 font-bold text-right">Annual Pension</th>
+                  <th class="px-3 py-3 font-bold text-right">Total Pension</th>
+                  <th class="px-3 py-3 font-bold text-right">Part (75/80)</th>
+                  <th class="px-3 py-3 font-bold text-right">Value@100</th>
+                  <th class="px-3 py-3 font-bold text-right">Death@100</th>
+                  <th class="px-4 py-3 font-bold text-right text-lic-navy">Total Outgo</th>
+                </tr>
+              </thead>
+              <tbody id="total-100-tbody" class="divide-y divide-slate-100 tabular-nums">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+          <div class="px-5 py-2.5 bg-slate-50/80 border-t border-slate-200/80 text-[11px] text-slate-500">
+            Reinvestment growth assumed at <strong>6% p.a.</strong> compounded from age 75 (25 yrs for E1/E2) or age 80 (20 yrs for E3/E4) up to age 100.
+          </div>
+        </div>
+
+        <!-- LIVE PROPOSAL LETTER PREVIEW -->
+        <div id="proposal-letter-card" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-lic-gold"></span>
+              <h3 class="text-sm font-bold text-lic-navy uppercase tracking-wider">Live Proposal Letter</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="copyLetter()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-lic-navy transition shadow-sm"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                Copy Letter
+              </button>
+              <button
+                type="button"
+                onclick="window.print()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-lic-navy text-white hover:bg-lic-navyLight transition shadow-sm"
+              >
+                <svg class="w-3.5 h-3.5 text-lic-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                Print / Save PDF
+              </button>
+            </div>
+          </div>
+
+          <div id="proposal-letter-body" class="p-6 sm:p-8 text-sm text-slate-700 leading-relaxed space-y-4">
+            <!-- Dynamically populated by JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: RATE CHART (AGES 18 - 95)                         -->
+    <!-- ========================================================= -->
+    <section id="rate-chart-view" class="hidden space-y-4 no-print">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-lic-navy to-lic-navyLight text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-lic-gold">Calculated Rate Chart (Ages 18–95)</h2>
+            <p class="text-xs text-slate-300 mt-0.5">
+              Showing <strong id="chart-mode-label" class="text-white">Monthly</strong> payouts for <strong id="chart-pp-label" class="text-white tabular-nums">₹25,00,000</strong> — click any row to select that age
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              id="chart-search"
+              type="number"
+              min="18"
+              max="95"
+              placeholder="Jump to age..."
+              class="w-32 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-lic-gold tabular-nums"
+              oninput="filterAndScrollAge(this.value)"
+            />
+            <button
+              type="button"
+              onclick="scrollToSelectedAge()"
+              class="text-xs font-semibold bg-lic-gold text-lic-navy px-3 py-1.5 rounded-lg hover:bg-lic-goldHover transition"
+            >
+              Active: <span id="chart-active-age" class="tabular-nums">50</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[68vh]">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead class="bg-slate-100 text-lic-navy sticky top-0 z-10 border-b border-slate-200 shadow-sm">
+              <tr>
+                <th class="px-4 py-3 font-bold text-center w-20">Age</th>
+                <th class="px-4 py-3 font-bold text-right">Option E1</th>
+                <th class="px-4 py-3 font-bold text-right">Option E2</th>
+                <th class="px-4 py-3 font-bold text-right">Option E3</th>
+                <th class="px-4 py-3 font-bold text-right">Option E4</th>
+                <th class="px-4 py-3 font-bold text-right">Option E5</th>
+                <th class="px-4 py-3 font-bold text-right">Option F</th>
+              </tr>
+            </thead>
+            <tbody id="rate-chart-tbody" class="divide-y divide-slate-100 tabular-nums">
+              <!-- Populated dynamically by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer id="disclaimer-footer" class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 no-print">
+        <p>LIC Smart Pension (Plan No. 879) — Built from <span class="font-semibold text-slate-700">879-CALCULATOR.xlsx</span></p>
+        <p>Indicative illustrations subject to prevailing annuity rates &amp; applicable taxes.</p>
+      </div>
+      <div class="pt-3 border-t border-slate-200/80 text-center">
+        <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+          This is just a presentation created for the purpose of learning and not to be used for sales promotion. Contact LIC Branches or official website
+          <a href="https://www.licindia.in" target="_blank" rel="noopener noreferrer" class="font-semibold text-lic-navy hover:text-lic-gold underline decoration-lic-gold/60 underline-offset-2 transition-colors">www.licindia.in</a>
+          for details
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIC & EXACT EXCEL DATA                       -->
+  <!-- ========================================================= -->
+  <script>
+    // Exact Base Annuity Rate Table (Sheet1, per 1000, [E1, E2, E3, E4, E5, F])
+    const BASE_RATES = {
+      18:[61.7,61.3,61.8,61.6,61.8,62.1],19:[61.7,61.3,61.9,61.7,61.8,62.1],20:[61.7,61.3,61.9,61.7,61.9,62.1],
+      21:[61.7,61.3,61.9,61.7,61.9,62.2],22:[61.8,61.3,62,61.7,61.9,62.2],23:[61.8,61.3,62,61.7,62,62.3],
+      24:[61.8,61.3,62,61.8,62,62.3],25:[61.8,61.3,62.1,61.8,62,62.4],26:[61.8,61.2,62.1,61.8,62.1,62.4],
+      27:[61.9,61.2,62.1,61.8,62.1,62.5],28:[61.9,61.2,62.2,61.8,62.1,62.5],29:[61.9,61.2,62.2,61.8,62.2,62.6],
+      30:[61.9,61.2,62.3,61.9,62.2,62.7],31:[61.9,61.1,62.3,61.9,62.2,62.7],32:[62,61.1,62.3,61.9,62.3,62.8],
+      33:[62,61.1,62.4,61.9,62.3,62.8],34:[62,61.1,62.4,61.9,62.3,62.9],35:[62,61,62.4,61.9,62.4,63],
+      36:[62,61,62.5,61.9,62.4,63],37:[62,60.9,62.5,61.9,62.4,63.1],38:[62,60.9,62.6,61.9,62.5,63.2],
+      39:[62,60.8,62.6,61.9,62.5,63.3],40:[62,60.7,62.6,61.9,62.5,63.3],41:[62,60.6,62.7,61.9,62.5,63.4],
+      42:[62,60.5,62.7,61.9,62.6,63.5],43:[62,60.3,62.7,61.9,62.6,63.6],44:[61.9,60.2,62.8,61.9,62.6,63.7],
+      45:[61.9,60,62.8,61.8,62.6,63.7],46:[61.8,59.8,62.8,61.8,62.6,63.8],47:[61.7,59.5,62.8,61.7,62.6,63.9],
+      48:[61.6,59.3,62.8,61.6,62.6,64],49:[61.5,59,62.8,61.5,62.6,64.1],50:[61.4,58.6,62.8,61.4,62.6,64.2],
+      51:[61.3,58.3,62.8,61.2,62.5,64.3],52:[61.1,57.8,62.7,61.1,62.5,64.4],53:[60.9,57.3,62.7,60.9,62.4,64.5],
+      54:[60.6,56.6,62.6,60.7,62.3,64.6],55:[60.3,56,62.5,60.4,62.2,64.7],56:[60,55.2,62.5,60.2,62.1,64.8],
+      57:[59.6,54.4,62.3,59.8,61.9,64.8],58:[59.2,53.5,62.1,59.3,61.7,64.9],59:[58.7,52.4,61.9,58.8,61.5,65],
+      60:[58.2,51.3,61.7,58.3,61.2,65.1],61:[57.6,50,61.4,57.7,60.9,65.2],62:[57,48.6,61.1,57,60.6,65.3],
+      63:[56.2,47,60.8,56.2,60.2,65.4],64:[55.3,45.2,60.4,55.3,59.7,65.5],65:[54.4,43.2,59.9,54.3,59.2,65.6],
+      66:[null,null,59.4,53.2,58.6,65.6],67:[null,null,58.8,51.9,57.9,65.7],68:[null,null,58.2,50.5,57.1,65.8],
+      69:[null,null,57.4,48.9,56.2,65.9],70:[null,null,56.5,47,55.1,66],71:[null,null,null,null,null,66],
+      72:[null,null,null,null,null,66.1],73:[null,null,null,null,null,66.2],74:[null,null,null,null,null,66.3],
+      75:[null,null,null,null,null,66.3],76:[null,null,null,null,null,66.4],77:[null,null,null,null,null,66.5],
+      78:[null,null,null,null,null,66.6],79:[null,null,null,null,null,66.7],80:[null,null,null,null,null,66.8],
+      81:[null,null,null,null,null,66.9],82:[null,null,null,null,null,67],83:[null,null,null,null,null,67.1],
+      84:[null,null,null,null,null,67.2],85:[null,null,null,null,null,67.4],86:[null,null,null,null,null,67.5],
+      87:[null,null,null,null,null,67.7],88:[null,null,null,null,null,67.9],89:[null,null,null,null,null,68.1],
+      90:[null,null,null,null,null,68.3],91:[null,null,null,null,null,68.6],92:[null,null,null,null,null,68.8],
+      93:[null,null,null,null,null,69.2],94:[null,null,null,null,null,69.5],95:[null,null,null,null,null,69.9]
+    };
+
+    const OPTIONS_META = [
+      { key: 'E1', idx: 0, title: 'Option E1', badge: '50% @ Age 75', desc: 'Annuity for Life with 50% Return of Purchase Price at age 75 & 50% on death.' },
+      { key: 'E2', idx: 1, title: 'Option E2', badge: '100% @ Age 75', desc: 'Annuity for Life with 100% Return of Purchase Price at age 75.' },
+      { key: 'E3', idx: 2, title: 'Option E3', badge: '50% @ Age 80', desc: 'Annuity for Life with 50% Return of Purchase Price at age 80 & 50% on death.' },
+      { key: 'E4', idx: 3, title: 'Option E4', badge: '100% @ Age 80', desc: 'Annuity for Life with 100% Return of Purchase Price at age 80.' },
+      { key: 'E5', idx: 4, title: 'Option E5', badge: '5%/yr (76–95)', desc: 'Annuity for Life with 5% annual return of Purchase Price from age 76 to 95.' },
+      { key: 'F',  idx: 5, title: 'Option F',  badge: '100% on Death', desc: 'Annuity for Life with 100% Return of Purchase Price to nominee on death.' }
+    ];
+
+    const MODE_CONFIG = {
+      Yly: { label: 'Yearly',      short: 'per year',      freq: 1,  modFac: 1.00 },
+      Hly: { label: 'Half-Yearly', short: 'per half-year', freq: 2,  modFac: 0.98 },
+      Qly: { label: 'Quarterly',   short: 'per quarter',   freq: 4,  modFac: 0.97 },
+      Mly: { label: 'Monthly',     short: 'per month',     freq: 12, modFac: 0.96 }
+    };
+
+    // Application State (exact defaults)
+    const state = {
+      existPH: true,
+      cis: true,
+      mode: 'Mly'
+    };
+
+    // Format INR with Indian commas
+    function formatINR(num) {
+      if (num === null || num === undefined || isNaN(num)) return 'N/A';
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    // Exact Purchase Price Incentive lookup
+    function getPPInc(pp) {
+      if (pp >= 10000000) return 4.15;
+      if (pp >= 5000000)  return 4.0;
+      if (pp >= 2500000)  return 3.8;
+      if (pp >= 1000000)  return 3.4;
+      if (pp >= 500000)   return 2.4;
+      return 0;
+    }
+
+    // Exact Excel modal annuity formula
+    function computeModalPayout(baseRate, pp, existPHBonus, cisBonus, ppInc, modFac, freq) {
+      if (baseRate === null || baseRate === undefined) return null;
+      return Math.round(((baseRate * (1 + existPHBonus + cisBonus) + ppInc) * pp / 1000) * modFac / freq);
+    }
+
+    function syncAge(val) {
+      let age = parseInt(val, 10);
+      if (isNaN(age)) age = 50;
+      age = Math.max(18, Math.min(95, age));
+      document.getElementById('input-age-slider').value = age;
+      document.getElementById('input-age').value = age;
+      document.getElementById('age-badge').textContent = age + ' yrs';
+      document.getElementById('chart-active-age').textContent = age;
+      calculate();
+    }
+
+    function syncAgeFromInput(val) {
+      if (val === '') return;
+      const parsed = parseInt(val, 10);
+      if (isNaN(parsed)) return;
+      if (parsed >= 18 && parsed <= 95) {
+        document.getElementById('input-age-slider').value = parsed;
+        document.getElementById('age-badge').textContent = parsed + ' yrs';
+        document.getElementById('chart-active-age').textContent = parsed;
+        calculate();
+      }
+    }
+
+    function finalizeAgeInput(val) {
+      let age = parseInt(val, 10);
+      if (isNaN(age)) age = 50;
+      age = Math.max(18, Math.min(95, age));
+      syncAge(age);
+    }
+
+    function setMode(modeKey) {
+      state.mode = modeKey;
+      ['Yly', 'Hly', 'Qly', 'Mly'].forEach(k => {
+        const btn = document.getElementById(`mode-${k}`);
+        if (k === modeKey) {
+          btn.className = 'py-2 rounded-lg text-xs font-bold bg-lic-navy text-white shadow-sm transition';
+        } else {
+          btn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-lic-navy transition';
+        }
+      });
+      calculate();
+    }
+
+    function setToggle(type, isYes) {
+      if (type === 'existph') state.existPH = isYes;
+      if (type === 'cis') state.cis = isYes;
+      const yesBtn = document.getElementById(`${type}-yes`);
+      const noBtn = document.getElementById(`${type}-no`);
+      if (isYes) {
+        yesBtn.className = 'py-1.5 rounded-md text-xs font-bold bg-lic-navy text-white shadow-sm transition';
+        noBtn.className = 'py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+      } else {
+        noBtn.className = 'py-1.5 rounded-md text-xs font-bold bg-lic-navy text-white shadow-sm transition';
+        yesBtn.className = 'py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+      }
+      calculate();
+    }
+
+    function setPurchasePrice(val, btn) {
+      const ppInput = document.getElementById('input-pp');
+      if (ppInput) {
+        ppInput.value = val;
+      }
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.className = 'preset-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:border-lic-navy transition';
+      });
+      if (btn) {
+        btn.className = 'preset-btn py-1.5 px-1 rounded-lg text-[11px] font-bold border border-lic-gold bg-lic-navy text-lic-gold shadow-sm transition';
+      }
+      calculate();
+    }
+
+    function resetDefaults() {
+      document.getElementById('input-name').value = 'Name of Prospect';
+      document.getElementById('input-agent').value = '';
+      document.getElementById('input-pp').value = 2500000;
+      setToggle('existph', true);
+      setToggle('cis', true);
+      setMode('Mly');
+      syncAge(50);
+      showToast('Reset to default Excel values');
+    }
+
+    // Core calculation & rendering
+    function calculate() {
+      const name = (document.getElementById('input-name').value || 'Name of Prospect').trim();
+      const agentName = (document.getElementById('input-agent').value || '').trim();
+      let age = parseInt(document.getElementById('input-age').value, 10);
+      if (isNaN(age)) age = 50;
+      age = Math.max(18, Math.min(95, age));
+
+      const pp = Math.max(0, parseFloat(document.getElementById('input-pp').value) || 0);
+      const mode = MODE_CONFIG[state.mode];
+      const existPHBonus = state.existPH ? 0.0015 : 0;
+      const cisBonus = state.cis ? 0.03 : 0;
+      const ppInc = getPPInc(pp);
+
+      // Update UI helpers
+      document.getElementById('pp-formatted-helper').textContent = formatINR(pp);
+      document.getElementById('pp-incentive-badge').textContent = `PP Inc: +${ppInc.toFixed(2)} / ₹1,000`;
+      document.getElementById('mode-factor-badge').textContent = `Freq: ${mode.freq} • ModFac: ${mode.modFac.toFixed(2)}`;
+      document.getElementById('active-mode-label').textContent = mode.label;
+      document.getElementById('active-prospect-label').textContent = name;
+      document.getElementById('active-age-label').textContent = age;
+      document.getElementById('header-pp-label').textContent = formatINR(pp);
+      document.getElementById('chart-active-age').textContent = age;
+      document.getElementById('chart-mode-label').textContent = mode.label;
+      document.getElementById('chart-pp-label').textContent = formatINR(pp);
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const val = parseFloat(btn.dataset.val);
+        if (val === pp) {
+          btn.className = 'preset-btn py-1.5 px-1 rounded-lg text-[11px] font-bold border border-lic-gold bg-lic-navy text-lic-gold shadow-sm transition';
+        } else {
+          btn.className = 'preset-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:border-lic-navy transition';
+        }
+      });
+
+      const ageRates = BASE_RATES[age] || [null, null, null, null, null, null];
+      let maxModal = -1;
+
+      const results = OPTIONS_META.map(opt => {
+        const baseRate = ageRates[opt.idx];
+        const modal = computeModalPayout(baseRate, pp, existPHBonus, cisBonus, ppInc, mode.modFac, mode.freq);
+        if (modal !== null && modal > maxModal) maxModal = modal;
+        return { ...opt, baseRate, modal };
+      });
+
+      renderPayoutCards(results, mode, maxModal);
+      renderTotal100Table(results, age, pp, mode);
+      renderProposalLetter(name, agentName, age, pp, mode, results);
+      renderRateChartTable(age, pp, existPHBonus, cisBonus, ppInc, mode);
+    }
+
+    // 1. Render 6-Option Modal Payout Cards
+    function renderPayoutCards(results, mode, maxModal) {
+      const grid = document.getElementById('payout-cards-grid');
+      grid.innerHTML = results.map(r => {
+        const isNA = r.modal === null;
+        const isHighest = !isNA && r.modal === maxModal && maxModal > 0;
+        return `
+          <div class="relative rounded-2xl p-5 border transition-all duration-200 bg-white ${isHighest ? 'border-lic-gold ring-1 ring-lic-gold/40 shadow-md' : 'border-slate-200/80 shadow-sm hover:shadow-md'} flex flex-col justify-between">
+            ${isHighest ? `<span class="absolute top-3.5 right-3.5 text-[10px] font-bold uppercase tracking-wider bg-lic-goldSoft text-lic-navy border border-lic-gold/40 px-2 py-0.5 rounded-full">Highest</span>` : ''}
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-sm font-extrabold text-lic-navy">${r.title}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${r.badge}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-snug mb-4">${r.desc}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-baseline justify-between gap-2">
+              <span class="text-2xl font-extrabold tabular-nums ${isNA ? 'text-slate-400' : 'text-lic-navy'}">
+                ${isNA ? 'N/A' : formatINR(r.modal)}
+              </span>
+              <span class="text-xs font-medium text-slate-400">${isNA ? 'Ineligible' : mode.short}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 2. Render Exact "Total Payout if Alive Till 100 Years" Table (Rows 51–58)
+    function renderTotal100Table(results, age, pp, mode) {
+      const yearsTo100 = Math.max(0, 100 - age);
+      document.getElementById('years-to-100-badge').textContent = `${yearsTo100} Yrs`;
+      document.getElementById('total-100-subtitle').innerHTML =
+        `If you are alive till 100 years, your investment of <strong class="text-white tabular-nums">${formatINR(pp)}</strong> will get you in <strong class="text-white tabular-nums">${yearsTo100} Yrs</strong> (if you reinvest the part payment received at 75/80 Years @6%)`;
+
+      // Rows matching Excel table: E1, E2, E3, E4, F
+      const targetKeys = ['E1', 'E2', 'E3', 'E4', 'F'];
+      const rows = targetKeys.map(key => {
+        const opt = results.find(r => r.key === key);
+        if (!opt || opt.modal === null) {
+          return { key, title: opt ? opt.title : key, ineligible: true, totalOutgo: -1 };
+        }
+        const annualPension = opt.modal * mode.freq;
+        const totalPension = annualPension * yearsTo100;
+        let part = 0;
+        let valueAt100 = 0;
+        let deathAt100 = 0;
+        let showDashValue = false;
+
+        if (key === 'E1') {
+          part = pp / 2;
+          valueAt100 = part * Math.pow(1.06, 25);
+          deathAt100 = pp / 2;
+        } else if (key === 'E2') {
+          part = pp;
+          valueAt100 = part * Math.pow(1.06, 25);
+          deathAt100 = 0;
+        } else if (key === 'E3') {
+          part = pp / 2;
+          valueAt100 = part * Math.pow(1.06, 20);
+          deathAt100 = pp / 2;
+        } else if (key === 'E4') {
+          part = pp;
+          valueAt100 = part * Math.pow(1.06, 20);
+          deathAt100 = 0;
+        } else if (key === 'F') {
+          part = 0;
+          valueAt100 = 0;
+          showDashValue = true;
+          deathAt100 = pp;
+        }
+
+        const totalOutgo = totalPension + valueAt100 + deathAt100;
+        return {
+          key,
+          title: opt.title,
+          ineligible: false,
+          annualPension,
+          totalPension,
+          part,
+          valueAt100,
+          showDashValue,
+          deathAt100,
+          totalOutgo
+        };
+      });
+
+      const maxOutgo = Math.max(...rows.map(r => r.totalOutgo));
+
+      const tbody = document.getElementById('total-100-tbody');
+      tbody.innerHTML = rows.map(r => {
+        if (r.ineligible) {
+          return `
+            <tr class="bg-slate-50/60 text-slate-400">
+              <td class="px-4 py-3 font-semibold">${r.title}</td>
+              <td colspan="6" class="px-4 py-3 text-right text-xs italic">Not eligible at age ${age}</td>
+            </tr>
+          `;
+        }
+        const isBest = r.totalOutgo === maxOutgo && maxOutgo > 0;
+        return `
+          <tr class="${isBest ? 'bg-lic-goldSoft/70' : 'hover:bg-slate-50'} transition-colors">
+            <td class="px-4 py-3.5 whitespace-nowrap">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-lic-navy">${r.title}</span>
+                ${isBest ? `<span class="text-[10px] font-bold uppercase tracking-wider bg-lic-gold/30 text-lic-navy px-1.5 py-0.5 rounded">Best</span>` : ''}
+              </div>
+            </td>
+            <td class="px-3 py-3.5 text-right text-slate-700 font-medium">${formatINR(r.annualPension)}</td>
+            <td class="px-3 py-3.5 text-right text-slate-700 font-medium">${formatINR(r.totalPension)}</td>
+            <td class="px-3 py-3.5 text-right text-slate-600">${formatINR(r.part)}</td>
+            <td class="px-3 py-3.5 text-right ${r.showDashValue ? 'text-slate-400 text-center' : 'text-emerald-700 font-semibold'}">${r.showDashValue ? '-' : formatINR(r.valueAt100)}</td>
+            <td class="px-3 py-3.5 text-right text-slate-600">${formatINR(r.deathAt100)}</td>
+            <td class="px-4 py-3.5 text-right font-extrabold text-lic-navy">${formatINR(r.totalOutgo)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 3. Render Live Proposal Letter Preview
+    function renderProposalLetter(name, agentName, age, pp, mode, results) {
+      const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+      const items = results.map(r => {
+        const valText = r.modal !== null
+          ? `<strong class="text-lic-navy tabular-nums">${formatINR(r.modal)} ${mode.short}</strong>`
+          : `<span class="text-slate-400 italic">Not eligible at age ${age}</span>`;
+        return `<li class="pl-1"><strong>${r.title}:</strong> ${r.desc} — ${valText}</li>`;
+      }).join('');
+
+      document.getElementById('proposal-letter-body').innerHTML = `
+        <div class="flex flex-wrap justify-between items-start gap-2 pb-3 border-b border-slate-200">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-lic-gold">Life Insurance Corporation of India</p>
+            <p class="text-base font-bold text-lic-navy">Proposal Letter — LIC’s Smart Pension (Plan No. 879)</p>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Date: ${today}</p>
+        </div>
+
+        <p>Dear <strong class="text-lic-navy">${name}</strong>,</p>
+
+        <p>
+          Thank you for expressing interest in <strong>LIC’s Smart Pension Plan (Plan No. 879)</strong>.
+          Locking in a guaranteed lifelong annuity with a single lump-sum investment safeguards your retirement lifestyle against future interest rate fluctuations and ensures you never outlive your savings.
+        </p>
+
+        <p>
+          Based on your age of <strong class="tabular-nums">${age} years</strong> and a single premium purchase price of
+          <strong class="text-lic-navy tabular-nums">${formatINR(pp)}</strong>, here are your indicative
+          <strong>${mode.label}</strong> payouts across the Single Life annuity options:
+        </p>
+
+        <ul class="list-disc list-inside space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200/80 text-sm">
+          ${items}
+        </ul>
+
+        <p class="text-xs text-slate-500 italic">
+          Note: Figures are indicative based on Exist PH: ${state.existPH ? 'Yes' : 'No'}, CIS: ${state.cis ? 'Yes' : 'No'}, Mode: ${mode.label}, and are subject to prevailing annuity rates and applicable taxes at the time of issuance.
+        </p>
+
+        <div class="pt-3 border-t border-slate-100">
+          <p>Warm regards,</p>
+          <p class="font-bold text-lic-navy mt-1">${agentName}</p>
+        </div>
+      `;
+    }
+
+    // 4. Render Calculated Rate Chart Table (Ages 18–95)
+    function renderRateChartTable(activeAge, pp, existPHBonus, cisBonus, ppInc, mode) {
+      const tbody = document.getElementById('rate-chart-tbody');
+      const rows = [];
+      for (let age = 18; age <= 95; age++) {
+        const rates = BASE_RATES[age];
+        const isSelected = age === activeAge;
+        const cells = rates.map(base => {
+          const val = computeModalPayout(base, pp, existPHBonus, cisBonus, ppInc, mode.modFac, mode.freq);
+          return val === null
+            ? `<td class="px-4 py-2.5 text-right text-slate-300">—</td>`
+            : `<td class="px-4 py-2.5 text-right font-medium ${isSelected ? 'text-lic-navy font-bold' : 'text-slate-700'}">${formatINR(val)}</td>`;
+        }).join('');
+        rows.push(`
+          <tr id="rate-row-${age}" class="cursor-pointer transition-colors ${isSelected ? 'bg-lic-gold/20 ring-1 ring-inset ring-lic-gold' : 'hover:bg-slate-50'}" onclick="selectAgeFromChart(${age})">
+            <td class="px-4 py-2.5 text-center font-bold text-lic-navy ${isSelected ? '' : 'bg-slate-50/50'}">${age}</td>
+            ${cells}
+          </tr>
+        `);
+      }
+      tbody.innerHTML = rows.join('');
+    }
+
+    function selectAgeFromChart(age) {
+      syncAge(age);
+      switchTab('input');
+      showToast(`Selected Age ${age} on Input Sheet`);
+    }
+
+    function filterAndScrollAge(val) {
+      const age = parseInt(val, 10);
+      if (!isNaN(age) && age >= 18 && age <= 95) {
+        const row = document.getElementById(`rate-row-${age}`);
+        if (row) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    function scrollToSelectedAge() {
+      const age = parseInt(document.getElementById('input-age').value, 10) || 50;
+      const row = document.getElementById(`rate-row-${age}`);
+      if (row) {
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // Tab Switcher
+    function switchTab(tab) {
+      const inputView = document.getElementById('input-view');
+      const rateView = document.getElementById('rate-chart-view');
+      const tabInput = document.getElementById('tab-input');
+      const tabRates = document.getElementById('tab-rates');
+
+      if (tab === 'input') {
+        inputView.classList.remove('hidden');
+        rateView.classList.add('hidden');
+        tabInput.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-lic-gold text-lic-navy shadow-sm';
+        tabRates.className = 'px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 text-slate-200 hover:text-white';
+      } else {
+        inputView.classList.add('hidden');
+        rateView.classList.remove('hidden');
+        tabRates.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-lic-gold text-lic-navy shadow-sm';
+        tabInput.className = 'px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 text-slate-200 hover:text-white';
+        setTimeout(scrollToSelectedAge, 50);
+      }
+    }
+
+    // Safe Clipboard Copy (execCommand fallback for iframe)
+    function copyLetter() {
+      const text = document.getElementById('proposal-letter-body').innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Proposal letter copied to clipboard!');
+      } catch (e) {
+        showToast('Unable to copy letter');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2400);
+    }
+
+    // Initialize immediately on load
+    window.addEventListener('DOMContentLoaded', () => {
+      calculate();
+    });
+  </script>
+</body>
+</html>

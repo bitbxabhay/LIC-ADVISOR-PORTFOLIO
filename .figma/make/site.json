@@ -1,0 +1,10 @@
+{
+  "description": "Connect with an authorized LIC advisor for personalized policy guidance, premium estimates, free quotes, and ongoing support with payments, claims, and servicing.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
