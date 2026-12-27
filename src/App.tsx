@@ -1,4 +1,4 @@
-import { FormEvent, ReactNode, useMemo, useState } from "react";
+import { FormEvent, ReactNode, useState } from "react";
 import LicPlanCalculator from "./LicPlanCalculator";
 
 const AGENT_PHOTO = "/agent-photo.jpeg";
@@ -297,39 +297,33 @@ const faqs = [
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [age, setAge] = useState(32);
-  const [gender, setGender] = useState("Male");
-  const [planType, setPlanType] = useState("Term Insurance");
-  const [sumAssured, setSumAssured] = useState(50);
-  const [term, setTerm] = useState(20);
-  const [billing, setBilling] = useState<"monthly" | "yearly">("monthly");
-  const [calculatorMode, setCalculatorMode] = useState<"premium" | "pension" | "licPlans">(
-    "premium",
-  );
+  const [calculatorMode, setCalculatorMode] = useState<"pension" | "licPlans">("pension");
   const [openFaq, setOpenFaq] = useState(0);
   const [docsOpen, setDocsOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-
-  const monthlyPremium = useMemo(() => {
-    const base =
-      {
-        "Term Insurance": 16,
-        "Savings / Endowment": 72,
-        "Child Plan": 58,
-        "Pension Plan": 64,
-        "Health Plan": 42,
-      }[planType] || 40;
-    const ageFactor = 0.65 + age / 70;
-    const termFactor = 0.8 + term / 80;
-    const genderFactor = gender === "Female" ? 0.94 : 1;
-    return Math.round((sumAssured * base * ageFactor * termFactor * genderFactor) / 10) * 10;
-  }, [age, gender, planType, sumAssured, term]);
-
-  const displayPremium = billing === "monthly" ? monthlyPremium : monthlyPremium * 12;
+  const [whatsappUrl, setWhatsappUrl] = useState("");
 
   function submitQuote(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const name = String(formData.get("fullName") ?? "").trim();
+    const age = String(formData.get("callbackAge") ?? "").trim();
+    const mobile = String(formData.get("mobile") ?? "").trim();
+    const plan = String(formData.get("plan") ?? "").trim();
+    const callTime = String(formData.get("callTime") ?? "").trim();
+    const message = [
+      "Hello, I would like to request an LIC callback.",
+      "",
+      `Name: ${name}`,
+      `Age: ${age}`,
+      `Mobile: +91 ${mobile}`,
+      `Plan interested in: ${plan}`,
+      `Preferred call time: ${callTime}`,
+    ].join("\n");
+    const url = `https://wa.me/919810759879?text=${encodeURIComponent(message)}`;
+    setWhatsappUrl(url);
     setSubmitted(true);
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -523,15 +517,6 @@ function App() {
               <button
                 type="button"
                 role="tab"
-                aria-selected={calculatorMode === "premium"}
-                className={calculatorMode === "premium" ? "active" : ""}
-                onClick={() => setCalculatorMode("premium")}
-              >
-                Premium Calculator
-              </button>
-              <button
-                type="button"
-                role="tab"
                 aria-selected={calculatorMode === "pension"}
                 className={calculatorMode === "pension" ? "active" : ""}
                 onClick={() => setCalculatorMode("pension")}
@@ -549,160 +534,20 @@ function App() {
               </button>
             </div>
             <SectionTitle
-              eyebrow={
-                calculatorMode === "premium"
-                  ? "Premium calculator"
-                  : calculatorMode === "pension"
-                    ? "LIC Smart Pension · Plan 879"
-                    : "LIC Plan Calculators"
-              }
+              eyebrow={calculatorMode === "pension" ? "LIC Smart Pension · Plan 879" : "LIC Plan Calculators"}
               title={
-                calculatorMode === "premium"
-                  ? "Get a quick premium estimate."
-                  : calculatorMode === "pension"
-                    ? "Estimate your annuity payout."
-                    : "Choose a plan to open its calculator."
+                calculatorMode === "pension"
+                  ? "Estimate your annuity payout."
+                  : "Choose a plan to open its calculator."
               }
               body={
-                calculatorMode === "premium"
-                  ? "Adjust the details below to see an indicative premium. It takes less than a minute."
-                  : calculatorMode === "pension"
-                    ? "Compare payout options, see projections through age 100, and prepare a proposal."
-                    : "Open the original LIC calculator for any of the eight plans."
+                calculatorMode === "pension"
+                  ? "Compare payout options, see projections through age 100, and prepare a proposal."
+                  : "Open the original LIC calculator for any of the eight plans."
               }
               centered
             />
-            {calculatorMode === "premium" ? (
-            <div className="calculator-card">
-              <div className="calc-inputs">
-                <div className="range-label">
-                  <label htmlFor="calc-age">Age</label>
-                  <output htmlFor="calc-age">{age} years</output>
-                </div>
-                <input
-                  className="range"
-                  id="calc-age"
-                  type="range"
-                  min="18"
-                  max="65"
-                  value={age}
-                  onChange={(e) => setAge(+e.target.value)}
-                  style={{ "--value": `${((age - 18) / 47) * 100}%` } as React.CSSProperties}
-                />
-                <div className="range-ends">
-                  <span>18 years</span>
-                  <span>65 years</span>
-                </div>
-                <div className="field-row">
-                  <div className="field">
-                    <label id="calc-gender">Gender</label>
-                    <div className="segmented" role="group" aria-labelledby="calc-gender">
-                      {["Male", "Female"].map((g) => (
-                        <button
-                          className={gender === g ? "active" : ""}
-                          aria-pressed={gender === g}
-                          onClick={() => setGender(g)}
-                          key={g}
-                        >
-                          {g}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="field">
-                    <label htmlFor="planType">Plan type</label>
-                    <select
-                      id="planType"
-                      value={planType}
-                      onChange={(e) => setPlanType(e.target.value)}
-                    >
-                      <option>Term Insurance</option>
-                      <option>Savings / Endowment</option>
-                      <option>Child Plan</option>
-                      <option>Pension Plan</option>
-                      <option>Health Plan</option>
-                    </select>
-                  </div>
-                </div>
-                <div className="range-label">
-                  <label htmlFor="calc-cover">Sum Assured</label>
-                  <output htmlFor="calc-cover">
-                    ₹{sumAssured < 100 ? `${sumAssured} Lakh` : `${sumAssured / 100} Crore`}
-                  </output>
-                </div>
-                <input
-                  className="range"
-                  id="calc-cover"
-                  type="range"
-                  min="5"
-                  max="200"
-                  step="5"
-                  value={sumAssured}
-                  onChange={(e) => setSumAssured(+e.target.value)}
-                  style={{ "--value": `${((sumAssured - 5) / 195) * 100}%` } as React.CSSProperties}
-                />
-                <div className="range-ends">
-                  <span>₹5 Lakh</span>
-                  <span>₹2 Crore</span>
-                </div>
-                <div className="field">
-                  <label htmlFor="term">Policy term</label>
-                  <select id="term" value={term} onChange={(e) => setTerm(+e.target.value)}>
-                    {[10, 15, 20, 25, 30, 35].map((t) => (
-                      <option value={t} key={t}>
-                        {t} Years
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <aside className="result-panel">
-                <span className="result-icon">
-                  <Icon name="wallet" size={27} />
-                </span>
-                <small>YOUR ESTIMATED PREMIUM</small>
-                <h3>
-                  ₹{displayPremium.toLocaleString("en-IN")}
-                  <span> / {billing === "monthly" ? "month" : "year"}</span>
-                </h3>
-                <div className="billing-toggle" role="group" aria-label="Premium frequency">
-                  <button
-                    className={billing === "monthly" ? "active" : ""}
-                    aria-pressed={billing === "monthly"}
-                    onClick={() => setBilling("monthly")}
-                  >
-                    Monthly
-                  </button>
-                  <button
-                    className={billing === "yearly" ? "active" : ""}
-                    aria-pressed={billing === "yearly"}
-                    onClick={() => setBilling("yearly")}
-                  >
-                    Yearly
-                  </button>
-                </div>
-                <div className="calc-summary">
-                  <span>
-                    Plan <b>{planType}</b>
-                  </span>
-                  <span>
-                    Life cover{" "}
-                    <b>₹{sumAssured < 100 ? `${sumAssured}L` : `${sumAssured / 100}Cr`}</b>
-                  </span>
-                  <span>
-                    Term <b>{term} years</b>
-                  </span>
-                </div>
-                <p>
-                  <Icon name="shield" size={15} /> Estimated only. Final premium depends on LIC
-                  rules, underwriting, and applicable taxes.
-                </p>
-                <Button href="#quote" className="full">
-                  Get Exact Quote <Icon name="arrow" size={17} />
-                </Button>
-              </aside>
-            </div>
-            ) : calculatorMode === "pension" ? (
+            {calculatorMode === "pension" ? (
               <div className="smart-pension-frame">
               <iframe
                 src="/smart-pension-calculator.html"
@@ -806,9 +651,17 @@ function App() {
                   </span>
                   <h3>Thank you!</h3>
                   <p>
-                    This preview hasn’t sent your request. To arrange a callback, call or message
-                    Rahul on WhatsApp.
+                    WhatsApp should open with your details filled in. Tap Send there to message
+                    Akhileshwar. If it didn’t open, use the button below.
                   </p>
+                  <a
+                    className="button button-whatsapp"
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open WhatsApp
+                  </a>
                   <button onClick={() => setSubmitted(false)}>Send another request</button>
                 </div>
               ) : (
@@ -825,12 +678,18 @@ function App() {
                   <div className="field-row">
                     <div className="field">
                       <label htmlFor="name">Full name *</label>
-                      <input id="name" placeholder="e.g. Priya Mehta" required />
+                      <input
+                        id="name"
+                        name="fullName"
+                        placeholder="e.g. Priya Mehta"
+                        required
+                      />
                     </div>
                     <div className="field">
                       <label htmlFor="formAge">Age *</label>
                       <input
                         id="formAge"
+                        name="callbackAge"
                         type="number"
                         placeholder="e.g. 35"
                         min="18"
@@ -845,6 +704,7 @@ function App() {
                       <span>+91</span>
                       <input
                         id="mobile"
+                        name="mobile"
                         inputMode="tel"
                         placeholder="98765 43210"
                         pattern="[0-9 ]{10,12}"
@@ -854,7 +714,7 @@ function App() {
                   </div>
                   <div className="field">
                     <label htmlFor="interest">Plan interested in *</label>
-                    <select id="interest" required defaultValue="">
+                    <select id="interest" name="plan" required defaultValue="">
                       <option value="" disabled>
                         Select a plan type
                       </option>
@@ -867,7 +727,7 @@ function App() {
                     <label htmlFor="callTime">
                       Preferred call time <small>(optional)</small>
                     </label>
-                    <select id="callTime">
+                    <select id="callTime" name="callTime">
                       <option>Anytime during working hours</option>
                       <option>9:00 AM – 12:00 PM</option>
                       <option>12:00 PM – 4:00 PM</option>
@@ -882,7 +742,7 @@ function App() {
                     Request Call Back <Icon name="arrow" size={17} />
                   </Button>
                   <p className="privacy">
-                    <Icon name="shield" size={14} /> Preview only. Your details won’t be sent.
+                    <Icon name="shield" size={14} /> Opens WhatsApp with these details filled in.
                   </p>
                 </form>
               )}
